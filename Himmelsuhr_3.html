@@ -1,0 +1,114 @@
+<!doctype html><html lang="de"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Meine Himmelsuhr</title><style>body{background:#101b30;color:#eef3ff;font:16px system-ui;margin:auto;max-width:520px;padding:18px}h1{font-size:25px}input,select,button{background:#26364e;color:white;border:1px solid #65758c;border-radius:9px;padding:10px;font:inherit;margin:4px 0}button{background:#edbd63;color:#172135}svg{width:100%;display:block}section{background:#26364e;border-radius:12px;padding:12px;margin:8px 0}small{color:#b9c6d9}select{width:100%}</style><h1>☀ Meine Himmelsuhr ☾</h1><p>Essen · Sonne und Mond · Himmelsuhr 3.0</p><button id="live">🧭 Live-Kompass starten</button> <button id="fixed">Norden oben</button><section id="sensor" aria-live="polite">Feste Nordausrichtung. Für Live-Kompass Handy flach halten.</section><input type=date id=d><input type=time id=t><button id=now>Jetzt</button><div><button id=radar>Radar starten</button> <button id=demo>Demo</button> <button id=gps>GPS + Radar</button></div><small id=status3>Radar aus</small><div id=wx></div><div id=map><svg id=sky viewBox="0 0 340 340"></svg><canvas id=layer width=1020 height=1020></canvas></div><small>Grün gestrichelt · Fenster &nbsp; ✈ Flugzeug antippen<br>Mitte · Zenit &nbsp; Rand · Horizont</small><div id=planes></div><section><b>Himmel über Essen</b><br><small>Radar läuft 10 Min. Links/rechts ab Fenster, bei Live-Kompass ab Handy. Flugposition bis 20 s hochgerechnet, nach 50 s ausgeblendet. Wolken sind eine beschleunigte Animation aus Bedeckung und Höhenwind, keine Einzelwolkenortung. GPS sendet den Standort für Wetter und Suchgebiet an die Anbieter. Ohne GPS gilt der Essener Näherungswert. Zeitwahl beendet Radar.</small><br><a href="https://open-meteo.com/">Open-Meteo</a> · <a href="https://opensky-network.org/network/explorer">OpenSky-Karte</a></section><section id=stats></section><label>Mein Fenster</label><select id=w><option value=252>Bad / Küche – 252°</option><option value=166>Schlafzimmer – 166°</option><option value=349>Wohnzimmer – 349°</option><option value=252>Kinderzimmer West – 252°</option><option value=166>Spitzboden Süd – 166°</option></select><section id=guide></section><small>Offline-Näherungsrechnung für Essen (51,46° N, 6,94° O). Ortszeit Deutschland. Keine Gebäudeschatten, Wolken oder atmosphärische Refraktion. Live-Kompass benötigt einen unterstützten, freigegebenen absoluten Orientierungssensor; lokale Dateien können eingeschränkt sein. Mondposition näherungsweise.</small><script>
+const $=id=>document.getElementById(id),R=Math.PI/180,s=x=>Math.sin(x*R),c=x=>Math.cos(x*R),a=x=>Math.asin(x)/R,at=(y,x)=>Math.atan2(y,x)/R,n=x=>(x%360+360)%360;
+function pos(date){let d=date.getTime()/86400000-10956,w=282.9404+4.70935e-5*d,M=n(356.047+.9856002585*d),e=.016709-1.151e-9*d,E=M+e/R*s(M)*(1+e*c(M)),v=at(Math.sqrt(1-e*e)*s(E),c(E)-e),sl=n(v+w),obl=23.4393-3.563e-7*d;let N=n(125.1228-.0529538083*d),i=5.1454,wm=n(318.0634+.1643573223*d),mm=n(115.3654+13.0649929509*d),em=.0549,Em=mm+em/R*s(mm);for(let j=0;j<4;j++)Em-=(Em-em/R*s(Em)-mm)/(1-em*c(Em));let vm=at(Math.sqrt(1-em*em)*s(Em),c(Em)-em),u=vm+wm,rr=60.2666*Math.hypot(c(Em)-em,Math.sqrt(1-em*em)*s(Em)),ml=n(at(s(N)*c(u)+c(N)*s(u)*c(i),c(N)*c(u)-s(N)*s(u)*c(i))),mb=a(s(u)*s(i)),D=n(N+wm+mm-M-w),F=n(wm+mm);ml+=-1.274*s(mm-2*D)+.658*s(2*D)-.186*s(M)-.059*s(2*mm-2*D)-.057*s(mm-2*D+M)+.053*s(mm+2*D)+.046*s(2*D-M)+.041*s(mm-M)-.035*s(D)-.031*s(mm+M)-.015*s(2*F-2*D)+.011*s(mm-4*D);mb+=-.173*s(F-2*D)-.055*s(mm-F-2*D)-.046*s(mm+F-2*D)+.033*s(F+2*D)+.017*s(2*mm+F);let jd=date.getTime()/86400000+2440587.5,T=(jd-2451545)/36525,lst=n(280.46061837+360.98564736629*(jd-2451545)+.000387933*T*T+6.94);function horiz(l,b,moon){let xx=c(l)*c(b),yy=s(l)*c(b)*c(obl)-s(b)*s(obl),zz=s(l)*c(b)*s(obl)+s(b)*c(obl),ra=at(yy,xx),dec=a(zz),H=lst-ra,lat=51.46,alt=a(s(lat)*s(dec)+c(lat)*c(dec)*c(H)),az=n(at(-s(H)*c(dec),s(dec)*c(lat)-c(dec)*s(lat)*c(H)));if(moon)alt-=a(c(alt)/rr);return{az,alt}}return{sun:horiz(sl,0,false),moon:horiz(ml,mb,true),phase:(1-c(ml-sl))/2,wax:n(ml-sl)<180}}
+const fmt=new Intl.DateTimeFormat('en-GB',{timeZone:'Europe/Berlin',year:'numeric',month:'2-digit',day:'2-digit',hour:'2-digit',minute:'2-digit',hourCycle:'h23'}),parts=x=>Object.fromEntries(fmt.formatToParts(x).map(p=>[p.type,p.value]));function local(){let g=new Date($('d').value+'T'+$('t').value+':00Z');if(!Number.isFinite(+g))return new Date();let p=parts(g);return new Date(2*g.getTime()-Date.UTC(+p.year,+p.month-1,+p.day,+p.hour,+p.minute))}function now(){let p=parts(new Date());$('d').value=p.year+'-'+p.month+'-'+p.day;$('t').value=p.hour+':'+p.minute;draw()}
+let heading=0,live=false,last=0,watch=0,absoluteSeen=false;
+function draw(){let p=pos(local()),w=+$('w').value,pt=(az,r)=>[170+r*s(az-heading),170-r*c(az-heading)],h='<circle cx="170" cy="170" r="132" fill="#16263f" stroke="#8493a8"/>';for(let r of [44,88])h+=`<circle cx="170" cy="170" r="${r}" fill="none" stroke="#42516b" stroke-dasharray="3 5"/>`;for(let k=0;k<360;k+=5){let q=pt(k,132),t=pt(k,k%30===0?122:128);h+=`<line x1="${q[0]}" y1="${q[1]}" x2="${t[0]}" y2="${t[1]}" stroke="#899ab3"/>`;if(k%30===0){let l=pt(k,150);h+=`<text x="${l[0]}" y="${l[1]+4}" text-anchor="middle" fill="white" font-size="11">${({0:'N',90:'O',180:'S',270:'W'})[k]||k+'°'}</text>`}}let q=pt(w,132);h+=`<line x1="170" y1="170" x2="${q[0]}" y2="${q[1]}" stroke="#67d5a5" stroke-width="2" stroke-dasharray="5 4"/>`;let rows=[],guides=[];for(let [key,col,emoji,name] of [['sun','#ffc65b','☀','Sonne'],['moon','#cbdcff','☾','Mond']]){let o=p[key],l=pt(o.az,o.alt>=0?Math.max(14,132*(1-o.alt/90)):132),diff=n(o.az-w+180)-180;h+=`<line x1="170" y1="170" x2="${l[0]}" y2="${l[1]}" stroke="${col}" opacity=".7"/><circle cx="${l[0]}" cy="${l[1]}" r="15" fill="#101b30" stroke="${col}" ${o.alt<0?'stroke-dasharray="3 3"':''}/><text x="${l[0]}" y="${l[1]+8}" font-size="24" text-anchor="middle" fill="${col}">${emoji}</text>`;rows.push(`<b style="color:${col}">${emoji} ${name}: ${o.az.toFixed(0)}°</b> · Höhe ${o.alt.toFixed(1)}°<br>${o.alt>=0?'Über':'Unter'} dem Horizont`);guides.push(`${name}: <b>${o.alt<0?'Unter dem Horizont':Math.abs(diff)<3?'Geradeaus':Math.abs(diff).toFixed(0)+'° nach '+(diff>0?'rechts':'links')+(Math.abs(diff)>90?' – hinter dem Fenster':'')}</b>`)}if(live)h+='<path d="M170 27 L163 39 L177 39 Z" fill="#67d5a5"/><circle cx="170" cy="170" r="4" fill="white"/>'; $('sky').innerHTML=h;$('stats').innerHTML=rows.join('<hr>')+`<br><small>Mond: ${Math.round(p.phase*100)}% beleuchtet · ${p.wax?'zunehmend':'abnehmend'}</small>`;$('guide').innerHTML=guides.join('<br>')}$('now').onclick=now;['d','t','w'].forEach(k=>$(k).onchange=draw);now();
+function orientation(e){
+ if(!live)return;
+ let v;
+ if(typeof e.webkitCompassHeading==='number' && Number.isFinite(e.webkitCompassHeading) && e.webkitCompassHeading>=0){v=e.webkitCompassHeading;}
+ else if((e.absolute===true || e.type==='deviceorientationabsolute') && typeof e.alpha==='number' && Number.isFinite(e.alpha)){v=360-e.alpha;}
+ else return;
+ let angle=screen.orientation?.angle ?? window.orientation ?? 0;
+ heading=n(v+angle); last=Date.now();
+ $('sensor').textContent='Live-Kompass: '+Math.round(heading)%360+'° · '+['N','NO','O','SO','S','SW','W','NW'][Math.round(heading/45)%8]+' · Handy flach halten. Sensor-Nord kann von geografischem Nord abweichen.';
+ draw();
+}
+function stop(){live=false;heading=0;clearInterval(watch);window.removeEventListener('deviceorientationabsolute',orientation);window.removeEventListener('deviceorientation',orientation);$('sensor').textContent='Feste Nordausrichtung.';draw();}
+$('fixed').onclick=stop;
+$('live').onclick=async()=>{
+ stop();
+ if(!window.DeviceOrientationEvent){$('sensor').textContent='Dieser Browser unterstützt keinen Kompasssensor.';return;}
+ try{if(typeof DeviceOrientationEvent.requestPermission==='function' && await DeviceOrientationEvent.requestPermission()!=='granted')throw Error('Keine Sensorfreigabe');}catch(e){$('sensor').textContent='Kompass nicht freigegeben: '+e.message;return;}
+ live=true;last=0;let start=Date.now();
+ $('sensor').textContent='Warte auf absoluten Kompasssensor …';
+ window.addEventListener('deviceorientationabsolute',orientation);window.addEventListener('deviceorientation',orientation);
+ watch=setInterval(()=>{if(Date.now()-(last||start)>5000){heading=0;draw();$('sensor').textContent='Kein aktuelles absolutes Kompasssignal. Browser-Sensorfreigabe prüfen. Lokale HTML-Dateien können gesperrt sein. Norden bleibt oben.';}},1500);
+};
+</script><style>
+body{background:radial-gradient(ellipse at top,#193956,#081324 60%);font-size:15px;color-scheme:dark}h1{margin:4px 0;font-weight:600}p,small{color:#abbed3}button{cursor:pointer;font-weight:600}section{background:#152941;border:1px solid #304762;line-height:1.55}input,button,select{font-size:14px;padding:9px}a{color:#84dcca}#map{position:relative}canvas{position:absolute;inset:0;width:100%;height:100%}#planes button,#fixed,#demo{background:#203b56;color:white}#planes button{width:100%;text-align:left}#planes button.active{border-color:#ffcd75;color:#ffcd75}#wx{color:#b4deff}hr{border:0;border-top:1px solid #435671}
+</style>
+<script>
+let lat=51.46,lon=6.94,base=80,air=[],cloud=[],selected='',mode='',timer,serial=0,auto=true,startTime=0;
+const ctx=$('layer').getContext('2d'),clock=ts=>new Date(ts).toLocaleTimeString('de-DE',{timeZone:'Europe/Berlin'}),rad=x=>x*Math.PI/180;
+function plot(f){
+ let age=(Date.now()-f.ts)/1000,dt=Math.min(20,Math.max(0,age)),x=f.x+s(f.track)*dt*f.speed,y=f.y+c(f.track)*dt*f.speed;
+ let distance=Math.hypot(x,y),az=n(at(x,y)),el=at(f.alt-base,distance),r=132*(1-el/90);
+ return {...f,age,distance,el,az,X:170+r*s(az-heading),Y:170-r*c(az-heading)}
+}
+let lastFrame=0,lastList=0,shown=[];
+function frame(t){
+ requestAnimationFrame(frame);if(t-lastFrame<65)return;lastFrame=t;
+ ctx.setTransform(3,0,0,3,0,0);ctx.clearRect(0,0,340,340);
+ if(!auto)return;
+ ctx.save();ctx.beginPath();ctx.arc(170,170,130,0,7);ctx.clip();
+ cloud.forEach(([pct,wind,from],j)=>{
+ if(!pct||!Number.isFinite(from)||!Number.isFinite(wind))return;
+ ctx.save();ctx.translate(170,170);ctx.rotate(rad(from-heading+90));
+ for(let k=0;k<Math.ceil(pct/5);k++){
+ let x=((k*137+j*51+t*.00018*wind)%380)-190,y=((k*89+j*61)%290)-145;
+ ctx.save();ctx.translate(x,y);ctx.scale(1.7,.86);
+ let g=ctx.createRadialGradient(0,0,1,0,0,22);g.addColorStop(0,'rgba(195,225,249,.24)');g.addColorStop(1,'rgba(157,211,255,0)');ctx.fillStyle=g;ctx.fillRect(-22,-22,44,44);ctx.restore()
+ }ctx.restore()
+ });ctx.restore();
+ shown=air.map(plot).filter(f=>f.age<50&&f.el>0&&f.distance<30000).sort((a,b)=>a.distance-b.distance);
+ for(let f of shown){
+ let active=f.id===(selected||shown[0]?.id);
+ ctx.save();ctx.translate(f.X,f.Y);ctx.rotate(rad(f.track-heading));ctx.fillStyle=active?'#ffcd75':'#7bfff1';ctx.strokeStyle='#071c34';ctx.lineWidth=1.6;
+ let shape=new Path2D('M0 -10 L2 -7 L2 -2 L10 3 L10 5 L2 2 L1 7 L4 9 L4 10 L0 9 L-4 10 L-4 9 L-1 7 L-2 2 L-10 5 L-10 3 L-2 -2 L-2 -7 Z');ctx.stroke(shape);ctx.fill(shape);ctx.restore();
+ if(active){ctx.font='bold 11px system-ui';ctx.textAlign='center';ctx.lineWidth=3;ctx.strokeStyle='#081322';ctx.strokeText(f.id,f.X,f.Y-13);ctx.fillStyle='#ffde9e';ctx.fillText(f.id,f.X,f.Y-13)}
+ }
+ if(t-lastList>1000){lastList=t;list()}
+}
+function list(){
+ $('planes').replaceChildren();if(!mode||!auto)return;
+ let targets=shown.slice(0,5),pick=shown.find(f=>f.id===selected);if(pick&&!targets.includes(pick))targets.unshift(pick);
+ if(!targets.length)$('planes').textContent='Keine aktuellen Treffer im Umkreis von 30 km.';
+ targets.forEach(f=>{
+ let b=document.createElement('button');b.className=f.id===(selected||shown[0].id)?'active':'';
+ let delta=n(f.az-(live?heading:+$('w').value)+180)-180;
+ b.textContent='✈ '+f.id+' · '+(f.distance/1000).toFixed(1)+' km horizontal · '+Math.round(f.alt)+' m ü. M. · '+Math.round(f.speed*3.6)+' km/h — '+Math.round(f.az)+'° / '+Math.round(f.el)+'° hoch · '+Math.round(Math.abs(delta))+'° '+(delta<0?'links':'rechts')+' · vor '+Math.max(0,Math.round(f.age))+' s';
+ b.onclick=()=>{selected=f.id;list()};$('planes').append(b)
+ })
+}
+$('layer').onclick=e=>{let b=e.target.getBoundingClientRect(),f=shown.find(f=>Math.hypot(f.X-(e.clientX-b.left)*340/b.width,f.Y-(e.clientY-b.top)*340/b.height)<15);if(f)selected=f.id};
+async function get(url){let r=await fetch(url,{signal:AbortSignal.timeout(12000)});if(!r.ok)throw Error('HTTP '+r.status);return r.json()}
+async function weather(token){
+ let names=['cloud_cover_low','cloud_cover_mid','cloud_cover_high'],levels=[850,700,300],fields=names.concat(levels.flatMap(l=>['wind_speed_'+l+'hPa','wind_direction_'+l+'hPa']));
+ try{
+ let d=await get('https://api.open-meteo.com/v1/forecast?latitude='+lat+'&longitude='+lon+'&current=temperature_2m,cloud_cover,wind_speed_10m&hourly='+fields.join(',')+'&timeformat=unixtime&forecast_days=2');
+ if(token!==serial)return;
+ let h=d.hourly,i=h.time.findLastIndex(v=>v<=Date.now()/1000);
+ cloud=levels.map((l,j)=>[h[names[j]][i],h[fields[3+2*j]][i],h[fields[4+2*j]][i]]);
+ $('wx').textContent=d.current.temperature_2m+' °C · '+d.current.cloud_cover+' % bewölkt · Bodenwind '+d.current.wind_speed_10m+' km/h · '+clock(d.current.time*1000)+' · tief / mittel / hoch '+cloud.map(v=>v[0]+' %').join(' / ')
+ }catch{if(token===serial){cloud=[];$('wx').textContent='Wetterdaten nicht verfügbar.'}}
+}
+async function flights(token){
+ if(token!==serial||!auto||document.hidden)return;
+ if(Date.now()-startTime>600000){end();return}
+ try{
+ let d=await get('https://opensky-network.org/api/states/all?lamin='+(lat-.28)+'&lamax='+(lat+.28)+'&lomin='+(lon-.44)+'&lomax='+(lon+.44));
+ if(token!==serial)return;
+ air=(d.states||[]).filter(v=>!v[8]&&[v[3],v[5],v[6],v[13]??v[7]].every(Number.isFinite)).map(v=>({id:(v[1]||'').trim()||v[0],x:(v[5]-lon)*111320*c(lat),y:(v[6]-lat)*111320,alt:v[13]??v[7],track:v[10]??0,speed:v[10]==null?0:v[9]||0,ts:v[3]*1000}));
+ $('status3').textContent=(lat===51.46?'Essen':'GPS')+' · OpenSky · '+clock(Date.now())+' · Aktualisierung alle 20 s'
+ timer=setTimeout(()=>flights(token),20000)
+ }catch(e){if(token===serial)$('status3').textContent='OpenSky nicht erreichbar ('+e.message+'). Radar erneut starten oder Karte unten öffnen.'}
+}
+function end(){serial++;clearTimeout(timer);mode='';air=[];cloud=[];selected='';$('planes').replaceChildren();$('status3').textContent='Radar aus';$('wx').textContent='';$('radar').textContent='Radar starten'}
+function run(){
+ end();auto=true;now();mode='live';startTime=Date.now();$('radar').textContent='Stopp';$('status3').textContent='Lade Daten …';weather(serial);flights(serial)
+}
+$('radar').onclick=()=>{if(mode){end();return}lat=51.46;lon=6.94;base=80;run()};
+$('demo').onclick=()=>{
+ end();auto=true;now();mode='demo';$('radar').textContent='Stopp';$('status3').textContent='DEMO · Beispieldaten · 45 Sekunden';cloud=[[65,35,240],[40,68,295]];
+ air=[{id:'DEMO 1',x:-2400,y:900,alt:2500,speed:210,track:100,ts:Date.now()},{id:'DEMO 2',x:5400,y:-6800,alt:5800,speed:230,track:320,ts:Date.now()}];
+ let count=0;function step(){air=air.map(f=>({...f,x:f.x+s(f.track)*f.speed,y:f.y+c(f.track)*f.speed,ts:Date.now()}));if(++count>=45)end();else timer=setTimeout(step,1000)}timer=setTimeout(step,1000)
+};
+$('gps').onclick=()=>navigator.geolocation?.getCurrentPosition(p=>{lat=p.coords.latitude;lon=p.coords.longitude;base=p.coords.altitude??80;run()},()=>{$('status3').textContent='GPS nicht verfügbar. Radar nutzt Essen.'});
+for(let id of ['d','t'])$(id).onchange=()=>{end();auto=false;draw()};
+$('now').onclick=()=>{auto=true;now()};setInterval(()=>{if(auto)now()},30000);
+document.addEventListener('visibilitychange',()=>{if(mode==='live'){clearTimeout(timer);if(!document.hidden){serial++;weather(serial);flights(serial)}}});
+requestAnimationFrame(frame)
+</script>
+</html>
